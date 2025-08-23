@@ -1,0 +1,4 @@
+,best_params,accuracy,f1
+LogisticRegression_tuned,"{'C': 10, 'solver': 'liblinear'}",0.9802690582959641,0.9797259153402651
+SVM_tuned,"{'C': 10, 'max_iter': 1000}",0.9811659192825112,0.9808583005687243
+XGBoost_tuned,"{'subsample': 0.8, 'n_estimators': 100, 'max_depth': 4, 'learning_rate': 0.3}",0.9695067264573991,0.9685660616548296
