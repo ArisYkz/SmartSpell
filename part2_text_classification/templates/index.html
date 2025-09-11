@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Classification System | Professional AI Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #2980b9;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --text: #34495e;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+       
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+       
+        body {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+       
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+       
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+       
+        .header h1 {
+            font-weight: 300;
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+       
+        .header p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+       
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 35px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+       
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+       
+        .card-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+        }
+       
+        .card-header i {
+            margin-right: 12px;
+            color: var(--secondary);
+            font-size: 1.5rem;
+        }
+       
+        .card-header h2 {
+            font-weight: 500;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+       
+        .form-group {
+            margin-bottom: 25px;
+        }
+       
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+       
+        .select-wrapper, .textarea-wrapper {
+            position: relative;
+        }
+       
+        .select-wrapper::after {
+            content: "▼";
+            font-size: 12px;
+            color: var(--secondary);
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+       
+        select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            background: white;
+            transition: var(--transition);
+            appearance: none;
+        }
+       
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+       
+        textarea {
+            height: 150px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+       
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+       
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+       
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 4px 14px rgba(52, 152, 219, 0.4);
+        }
+       
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.45);
+        }
+       
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+       
+        .btn-primary i {
+            margin-right: 8px;
+        }
+       
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 40px 0;
+        }
+       
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 20px;
+            border: 3px solid rgba(52, 152, 219, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--secondary);
+            animation: spin 1s ease-in-out infinite;
+        }
+       
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+       
+        .result-section {
+            display: none;
+            margin-top: 30px;
+        }
+       
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 30px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+       
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+       
+        .result-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+       
+        .result-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 24px;
+            color: white;
+        }
+       
+        .spam .result-icon {
+            background: var(--danger);
+        }
+       
+        .ham .result-icon {
+            background: var(--success);
+        }
+       
+        .prediction {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+       
+        .confidence {
+            margin: 20px 0;
+        }
+       
+        .confidence-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+       
+        .confidence-level {
+            height: 100%;
+            border-radius: 5px;
+        }
+       
+        .spam .confidence-level {
+            background: var(--danger);
+        }
+       
+        .ham .confidence-level {
+            background: var(--success);
+        }
+       
+        .model-info {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+       
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ef5350;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+        }
+       
+        .error i {
+            margin-right: 15px;
+            font-size: 24px;
+        }
+       
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+       
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+       
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+       
+        .metric-label {
+            font-size: 14px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+       
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+       
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+           
+            .card {
+                padding: 25px;
+            }
+           
+            .button-group {
+                flex-direction: column;
+            }
+           
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Text Classification System</h1>
+            <p>Advanced AI-powered text analysis for spam detection and content categorization</p>
+        </div>
+       
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-sliders-h"></i>
+                <h2>Classification Parameters</h2>
+            </div>
+           
+            {% if available_models %}
+            <form id="classificationForm">
+                <div class="form-group">
+                    <label for="modelSelect"><i class="fas fa-brain"></i> Select Classification Model</label>
+                    <div class="select-wrapper">
+                        <select id="modelSelect" name="model" required>
+                            <option value="">-- Choose a classifier --</option>
+                            {% for model_id, model_info in available_models.items() %}
+                            <option value="{{ model_id }}">
+                                {{ model_info.strategy_name }}
+                                {% if model_info.supports_probability %}(Probability Support){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+               
+                <div class="form-group">
+                    <label for="textInput"><i class="fas fa-font"></i> Text to Analyze</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="textInput" name="text" placeholder="Enter text content to classify as spam or legitimate content..."></textarea>
+                    </div>
+                </div>
+               
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Analyze Text
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <div class="error">
+                <i class="fas fa-exclamation-circle"></i>
+                <div>
+                    <h3>No Classifiers Available</h3>
+                    <p>Please ensure models are properly trained and registered in the system.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+       
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing your request with AI models...</p>
+        </div>
+       
+        <div class="result-section" id="resultSection">
+            <div class="result-card" id="resultCard">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+       
+        <div id="errorSection"></div>
+       
+        <footer>
+            <p>© 2023 Text Classification System | Advanced AI Analytics</p>
+        </footer>
+    </div>
+ 
+    <script>
+        document.getElementById('classificationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            classifyText();
+        });
+       
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').innerHTML = '';
+        }
+       
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+       
+        function showError(message) {
+            hideLoading();
+            document.getElementById('errorSection').innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <h3>Processing Error</h3>
+                        <p>${message}</p>
+                    </div>
+                </div>
+            `;
+        }
+       
+        function classifyText() {
+            const text = document.getElementById('textInput').value.trim();
+            const model = document.getElementById('modelSelect').value;
+           
+            if (!text) {
+                showError('Please enter text content to analyze.');
+                return;
+            }
+           
+            if (!model) {
+                showError('Please select a classification model.');
+                return;
+            }
+           
+            showLoading();
+           
+            fetch('/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: text, model: model })
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    displayResult(data);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showError('Network connection error. Please try again.');
+                console.error('Error:', error);
+            });
+        }
+       
+        function displayResult(data) {
+            const resultCard = document.getElementById('resultCard');
+            const predictionClass = data.prediction.toLowerCase();
+            const isSpam = predictionClass === 'spam';
+           
+            let html = `
+                <div class="result-header">
+                    <div class="result-icon ${predictionClass}">
+                        <i class="fas ${isSpam ? 'fa-ban' : 'fa-check'}"></i>
+                    </div>
+                    <div>
+                        <div class="prediction ${predictionClass}">${data.prediction.toUpperCase()}</div>
+                        <p>Classification Result</p>
+                    </div>
+                </div>
+            `;
+           
+            if (data.confidence) {
+                const confidencePercent = (data.confidence * 100).toFixed(1);
+                html += `
+                    <div class="confidence">
+                        <h3>Confidence Level: ${confidencePercent}%</h3>
+                        <div class="confidence-bar">
+                            <div class="confidence-level ${predictionClass}" style="width: ${confidencePercent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+           
+            if (data.probabilities) {
+                html += `
+                    <div class="metrics">
+                        ${Object.entries(data.probabilities)
+                            .map(([label, prob]) => `
+                                <div class="metric-card">
+                                    <div class="metric-value">${(prob * 100).toFixed(1)}%</div>
+                                    <div class="metric-label">${label}</div>
+                                </div>
+                            `).join('')}
+                    </div>
+                `;
+            }
+           
+            html += `
+                <div class="model-info">
+                    <strong><i class="fas fa-info-circle"></i> Model Information:</strong>
+                    ${data.model_used} | Processing time: ${data.processing_time || 'N/A'}ms
+                </div>
+            `;
+           
+            resultCard.innerHTML = html;
+            document.getElementById('resultSection').style.display = 'block';
+           
+            // Smooth scroll to results
+            document.getElementById('resultSection').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    </script>
+</body>
+</html>
